@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="./logo.png" type="image/x-icon" />
+    <title>Aerocasta | Weather Dashboard</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Script.js -->
+    <script src="./script.js" defer></script>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        border-radius: 1.5rem;
+      }
+      .gradient-bg {
+        background: linear-gradient(
+          135deg,
+          rgb(16, 164, 255),
+          rgba(13, 0, 252, 0.524)
+        );
+      }
+    </style>
+  </head>
+
+  <body class="gradient-bg min-h-screen p-6">
+    <video
+      autoplay
+      muted
+      playsinline
+      loop
+      src="./background.mp4"
+      class="fixed inset-0 h-full w-full object-cover -z-10"
+    ></video>
+
+    <!-- Settings Dropdown -->
+    <div
+      id="settingsDropdown"
+      class="hidden absolute right-12 top-24 md:absolute right-12 top-24 glass p-4 w-64 z-50"
+    >
+      <div class="flex justify-between items-center mb-3">
+        <h4 class="text-white font-semibold">Settings</h4>
+        <button
+          onclick="document.getElementById('settingsDropdown').classList.add('hidden')"
+          class="text-white hover:text-gray-300 text-lg font-bold"
+        >
+          &times;
+        </button>
+      </div>
+
+      <label class="text-white text-sm opacity-80">Default City</label>
+      <input
+        id="defaultCityInput"
+        type="text"
+        placeholder="Karachi"
+        class="w-full mt-2 px-3 py-2 rounded-lg text-gray-800 outline-none"
+      />
+
+      <button
+        onclick="saveDefaultCity()"
+        class="w-full mt-3 bg-white bg-opacity-20 text-white py-2 rounded-lg hover:bg-opacity-30 transition"
+      >
+        Save
+      </button>
+    </div>
+
+    <!-- Header -->
+    <header class="glass rounded-2xl p-2 md:p-6 mb-6">
+      <div
+        class="flex flex-row items-center justify-between gap-4 md:gap-0"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="bg-white h-12 sm:h-16 flex justify-center items-center rounded-xl"
+          >
+            <img src="./mainLogo.png" alt="Logo" class="hidden md:flex h-[95%] w-[95%]" />
+            <img src="./logo.png" alt="Logo" class="md:hidden  h-[90%] w-[90%]" />
+          </div>
+        </div>
+
+        <div class="flex items-center md:gap-2">
+          <div class="flex flex-row items-center w-32 justify-end sm:w-full sm:gap-4">
+            <input
+              id="cityInput"
+              type="search"
+              placeholder="Search city..."
+              class="flex w-[70%] p-[2px] rounded-lg outline-none text-gray-800 sm:px-2 sm:py-2 w-full"
+              onkeydown="if(event.key === 'Enter') searchCity()"
+            />
+            <button
+              onclick="searchCity()"
+              class="text-white bg-white bg-opacity-20 p-[2px] rounded-sm sm:px-2 sm:py-2 sm:px-4 sm:rounded-lg hover:bg-opacity-30 transition"
+            >
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+          </div>
+          
+          <div class="flex">
+            <button
+              onclick="useMyLocation()"
+              class="text-white hover:bg-white hover:bg-opacity-20 px-1 rounded-lg transition sm:px-4 py-2"
+            >
+              <i class="fa-solid fa-location-dot text-xl"></i>
+            </button>
+            <button
+              onclick="openSettings()"
+              class="text-white hover:bg-white hover:bg-opacity-20 px-1 rounded-lg transition sm:px-4 py-2"
+            >
+              <i class="fa-solid fa-gear text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Current Weather -->
+    <div class="glass rounded-2xl p-6 md:p-8 mb-6">
+      <div
+        class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4"
+      >
+        <div>
+          <h2
+            class="text-white text-xl sm:text-2xl font-semibold mb-1"
+            id="city"
+          >
+            Karachi, Pakistan
+          </h2>
+          <p class="text-white text-opacity-70 text-sm sm:text-base" id="date">
+            Wednesday, December 24, 2025
+          </p>
+        </div>
+
+        <button
+          onclick="updateWeather()"
+          class="bg-white bg-opacity-20 text-white px-5 py-2 rounded-lg hover:bg-opacity-30 transition"
+          id="refreshBtn"
+        >
+          Refresh
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="text-white">
+            <i
+              id="weatherIcon"
+              class="fa-solid fa-sun text-[5rem] sm:text-[6rem] md:text-[8rem]"
+            ></i>
+          </div>
+
+          <div>
+            <div
+              class="text-white text-5xl sm:text-6xl md:text-7xl font-bold"
+              id="currentTemp"
+            >
+              28°
+            </div>
+            <div
+              class="text-white text-xl sm:text-2xl mt-2"
+              id="currentCondition"
+            >
+              Sunny
+            </div>
+          </div>
+        </div>
+
+        <div class="text-white space-y-3 text-sm sm:text-base">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-wind"></i>
+            <span id="wind">Wind: 12 km/h</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-droplet"></i>
+            <span id="humidity">Humidity: 65%</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-eye"></i>
+            <span id="visibility">Visibility: 10 km</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7-Day Forecast -->
+    <div class="glass rounded-2xl p-6 mb-6">
+      <h3 class="text-white text-lg sm:text-xl font-semibold mb-4">
+        7-Day Forecast
+      </h3>
+
+      <div
+        class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 sm:gap-4"
+        id="forecastGrid"
+      >
+      </div>
+    </div>
+
+    <!-- Additional Details Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="additionalGrid">
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white text-opacity-70">UV Index</span>
+          <i class="fa-solid fa-sun text-yellow-300"></i>
+        </div>
+        <div class="text-white text-3xl font-bold" id="uv">7</div>
+        <div class="text-white text-opacity-60 text-sm mt-1" id="uvDesc">
+          High
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white text-opacity-70">Sunrise</span>
+          <i class="fa-solid fa-sun text-orange-300"></i>
+        </div>
+        <div class="text-white text-3xl font-bold" id="sunrise">6:42 AM</div>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white text-opacity-70">Sunset</span>
+          <i class="fa-solid fa-moon text-pink-300"></i>
+        </div>
+        <div class="text-white text-3xl font-bold" id="sunset">5:38 PM</div>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-white text-opacity-70">Pressure</span>
+          <i class="fa-solid fa-tachometer-alt text-blue-300"></i>
+        </div>
+        <div class="text-white text-3xl font-bold" id="pressure">1013</div>
+      </div>
+    </div>
+  </body>
+</html>
